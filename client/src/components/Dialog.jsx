@@ -19,6 +19,7 @@ const Dialog = ({ title, onClose, closeOnBackdrop = false, size = 'small', child
     return (
         <dialog
             ref={ref}
+            data-lenis-prevent="" // the dialog scrolls itself, not the page behind it
             aria-labelledby="dialog-title"
             className={`site-dialog ${SIZES[size]}`}
             onCancel={(e) => {

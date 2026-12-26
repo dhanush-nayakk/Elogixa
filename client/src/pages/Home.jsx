@@ -1,35 +1,23 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Wipe from '../components/Wipe';
-import PageTitle from '../components/PageTitle';
 import Clients from '../components/Clients';
 import ContactForm from '../components/ContactForm';
-import HeroTriangles from '../components/HeroTriangles';
+import Hero from '../components/Hero';
 import OfficeMap from '../components/OfficeMap';
 import ServiceExplorer from '../components/ServiceExplorer';
 import { CONTACT } from '../data/site';
 
 const Home = () => (
     <main id="main" tabIndex={-1} className="pt-16 bg-background">
-        <section className="overflow-hidden">
-            <div className="site-width grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-x-8 items-center py-12 lg:py-10 lg:min-h-[calc(100svh-4rem)]">
-                <div>
-                    <PageTitle>We run your IT, from the server room to the front desk.</PageTitle>
-                    <p className="page-intro mt-6 text-lg sm:text-xl leading-relaxed max-w-[46ch]">
-                        Elogixa looks after networks, servers, data centers, security, software and laptops for businesses in India, Dubai and the DR Congo.
-                    </p>
-                    <div className="page-intro mt-8 flex flex-wrap gap-4">
-                        <Link to="/#contact" className="btn-primary">Contact us</Link>
-                        <Link to="/services" className="btn-outline">See our services</Link>
-                    </div>
-                </div>
-                <HeroTriangles className="w-[112%] sm:w-full sm:max-w-xl sm:mx-auto lg:mx-0 lg:w-[128%] lg:max-w-none lg:max-h-[calc(100svh-6rem)] mt-10 lg:mt-0" />
-            </div>
-        </section>
+        <Hero />
 
         <section id="services" className="py-16 sm:py-24 scroll-mt-16">
             <div className="site-width">
-                <h2 className="display text-4xl sm:text-5xl mb-12 max-w-[18ch]">What do you need help with?</h2>
+                <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 mb-12">
+                    <h2 className="display text-4xl sm:text-5xl max-w-[18ch]">What do you need help with?</h2>
+                    <Link to="/services" className="btn-outline">See all services</Link>
+                </div>
                 <ServiceExplorer />
             </div>
         </section>

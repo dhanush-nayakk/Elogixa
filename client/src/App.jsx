@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
@@ -6,6 +6,7 @@ import { Toaster } from 'react-hot-toast';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Chatbot from './components/Chatbot';
+import ScrollToTop from './components/ScrollToTop';
 import ProtectedRoute from './components/ProtectedRoute';
 
 // Pages
@@ -15,11 +16,11 @@ import Services from './pages/Services';
 import Login from './pages/Login';
 import AdminDashboard from './pages/AdminDashboard';
 import NotFound from './pages/NotFound';
+import Privacy from './pages/Privacy';
+import { PAGES } from './data/pages';
+import { scrollToTarget, useSmoothScroll } from './scroll';
 
-const PAGE_TITLES = {
-  '/': 'Elogixa | Managed IT, infrastructure and repairs',
-  '/services': 'Our services | Elogixa',
-  '/jobs': 'Careers | Elogixa',
+const ADMIN_TITLES = {
   '/admin/login': 'Admin log in | Elogixa',
   '/admin/dashboard': 'Admin | Elogixa',
 };
@@ -29,16 +30,23 @@ const AppLayout = () => {
   const { pathname, hash, key } = useLocation();
   const isAdminRoute = pathname === '/admin/login' || pathname.startsWith('/admin/dashboard');
 
+  const lastPathname = useRef(null);
+
+  useSmoothScroll(!isAdminRoute);
+
+  // Every link click lands here: a new page starts in place, a link within the page glides there.
   useEffect(() => {
-    if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView();
-    } else {
-      window.scrollTo(0, 0);
-    }
+    const immediate = lastPathname.current !== pathname;
+    lastPathname.current = pathname;
+    const target = hash ? document.getElementById(hash.slice(1)) : 0;
+    if (target !== null) scrollToTarget(target, { immediate });
   }, [pathname, hash, key]);
 
   useEffect(() => {
-    document.title = PAGE_TITLES[pathname.replace(/(.)\/$/, '$1')] || 'Page not found | Elogixa';
+    const path = pathname.replace(/(.)\/$/, '$1');
+    const page = PAGES[path];
+    document.title = page?.title || ADMIN_TITLES[path] || 'Page not found | Elogixa';
+    document.querySelector('meta[name="description"]')?.setAttribute('content', (page || PAGES['/']).description);
   }, [pathname]);
 
   return (
@@ -53,6 +61,7 @@ const AppLayout = () => {
           <Route path="/" element={<Home />} />
           <Route path="/jobs" element={<JobBoard />} />
           <Route path="/services" element={<Services />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/admin/login" element={<Login />} />
 
           {/* Protected Route */}
@@ -70,6 +79,7 @@ const AppLayout = () => {
         </Routes>
 
         {!isAdminRoute && <Footer />}
+        {!isAdminRoute && <ScrollToTop />}
         {!isAdminRoute && <Chatbot />}
       </div>
   );

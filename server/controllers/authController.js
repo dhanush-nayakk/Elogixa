@@ -150,10 +150,14 @@ const approveAdmin = async (req, res) => {
 
 const rejectAdmin = async (req, res) => {
     const user = await User.findById(req.params.id);
-    if (!user || user.role !== 'admin') {
+    // Only a pending request can be declined, never an approved admin.
+    if (!user || user.role !== 'admin' || user.isApproved !== false) {
         return res.status(404).json({ message: 'Admin request not found' });
     }
-    await User.deleteOne({ _id: user._id });
+    // Decline the request, not the person: they keep a normal account.
+    user.role = 'user';
+    user.isApproved = true;
+    await user.save();
     res.json({ message: 'Admin request rejected' });
 };
 

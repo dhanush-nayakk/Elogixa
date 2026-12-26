@@ -1,7 +1,7 @@
 const Application = require('../models/Application');
 const Job = require('../models/Job');
 const { sendStatusUpdateEmail } = require('../services/emailService');
-const cloudinary = require('../config/cloudinaryConfig');
+const { uploadResume, fetchResume, deleteResume } = require('../services/resumeStorage');
 const { evaluateResume } = require('../services/atsService');
 const pdfParse = require('pdf-parse');
 const mammoth = require('mammoth');
@@ -11,6 +11,8 @@ const submitApplication = async (req, res) => {
     if (!req.file) {
         return res.status(400).json({ message: 'Resume file is required' });
     }
+
+    let resumePublicId = null;
 
     try {
         const trimmedPhone = (req.body.phone || '').trim();
@@ -40,37 +42,7 @@ const submitApplication = async (req, res) => {
                 message: `You have already applied for this job with this ${duplicateFields.join(' and ')}.`
             });
         }
-        // stream to Cloudinary
-        const streamUpload = (req) => {
-            return new Promise((resolve, reject) => {
-                const isRaw = req.file.originalname.toLowerCase().match(/\.(docx|doc)$/);
-                const options = {
-                    folder: 'resumes',
-                    resource_type: isRaw ? 'raw' : 'auto',
-                    type: 'upload',
-                    access_mode: 'public', // Ensure public access
-                };
-
-                if (isRaw) {
-                    const ext = require('path').extname(req.file.originalname);
-                    options.public_id = `resume_${Date.now()}_${Math.floor(Math.random() * 10000)}${ext}`;
-                }
-
-                const stream = cloudinary.uploader.upload_stream(
-                    options,
-                    (error, result) => {
-                        if (result) {
-                            resolve(result);
-                        } else {
-                            reject(error);
-                        }
-                    }
-                );
-                stream.end(req.file.buffer);
-            });
-        };
-
-        const result = await streamUpload(req);
+        resumePublicId = await uploadResume(req.file);
 
         let atsScore = null;
         let missingSkills = [];
@@ -111,7 +83,7 @@ const submitApplication = async (req, res) => {
             phone: trimmedPhone,
             phoneNormalized: normalizedPhone,
             experienceYears: isNaN(experienceYears) ? 0 : experienceYears,
-            resumePath: result.secure_url, // Storing Cloudinary URL
+            resumePublicId,
             atsScore,
             missingSkills,
             presentSkills
@@ -120,7 +92,13 @@ const submitApplication = async (req, res) => {
         const newApplication = await application.save();
         res.status(201).json(newApplication);
     } catch (err) {
-        console.error('Cloudinary upload error:', err);
+        console.error('Application error:', err.message);
+        // The application wasn't saved, so don't leave its resume behind.
+        if (resumePublicId) {
+            await deleteResume({ resumePublicId }).catch((error) => {
+                console.error(`Resume ${resumePublicId} was left on Cloudinary:`, error.message);
+            });
+        }
         res.status(400).json({ message: 'Error uploading resume: ' + err.message });
     }
 };
@@ -131,6 +109,25 @@ const getAllApplications = async (req, res) => {
         res.json(applications);
     } catch (err) {
         res.status(500).json({ message: err.message });
+    }
+};
+
+const getResume = async (req, res) => {
+    try {
+        const application = await Application.findById(req.params.id);
+        const resume = application && await fetchResume(application);
+        if (!resume) return res.status(404).json({ message: 'Resume not found' });
+
+        res.set({
+            'Content-Type': resume.contentType,
+            'Content-Disposition': `inline; filename="resume${resume.extension}"`,
+            'Cache-Control': 'private, no-store',
+            'X-Content-Type-Options': 'nosniff',
+        });
+        res.send(resume.buffer);
+    } catch (err) {
+        console.error('Resume download error:', err.message);
+        res.status(502).json({ message: 'The resume could not be opened' });
     }
 };
 
@@ -181,10 +178,20 @@ const updateApplicationStatus = async (req, res) => {
 
 const deleteApplication = async (req, res) => {
     try {
-        const application = await Application.findByIdAndDelete(req.params.id);
+        const application = await Application.findById(req.params.id);
         if (!application) {
             return res.status(404).json({ message: 'Application not found' });
         }
+
+        // The file goes first: if that fails, the application stays and can be deleted again.
+        try {
+            await deleteResume(application);
+        } catch (err) {
+            console.error('Resume delete error:', err.message);
+            return res.status(502).json({ message: 'The resume could not be deleted, so the application was kept' });
+        }
+
+        await application.deleteOne();
         res.json({ message: 'Application deleted successfully' });
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -253,8 +260,27 @@ const deleteAllApplications = async (req, res) => {
             }
         }
 
-        const result = await Application.deleteMany(filter);
-        res.json({ message: `${result.deletedCount} application(s) deleted` });
+        const applications = await Application.find(filter);
+        const deletedIds = [];
+
+        // In small groups, so a large delete doesn't flood Cloudinary.
+        for (let i = 0; i < applications.length; i += 10) {
+            await Promise.all(applications.slice(i, i + 10).map(async (application) => {
+                try {
+                    await deleteResume(application);
+                    deletedIds.push(application._id);
+                } catch (err) {
+                    console.error('Resume delete error:', err.message);
+                }
+            }));
+        }
+
+        const { deletedCount } = await Application.deleteMany({ _id: { $in: deletedIds } });
+        const keptCount = applications.length - deletedIds.length;
+        if (keptCount > 0 && deletedCount === 0) {
+            return res.status(502).json({ message: 'The resumes could not be deleted, so the applications were kept' });
+        }
+        res.json({ message: `${deletedCount} application(s) deleted`, deletedCount, keptCount });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -263,6 +289,7 @@ const deleteAllApplications = async (req, res) => {
 module.exports = {
     submitApplication,
     getAllApplications,
+    getResume,
     updateApplicationStatus,
     toggleSavedResume,
     deleteApplication,

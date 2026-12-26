@@ -10,15 +10,20 @@ export const CONTACT = {
     phoneHref: 'tel:+918123175247',
 };
 
+// Change this whenever the wording of the privacy page changes.
+export const PRIVACY_UPDATED = '26 December 2026';
+
 // The first office is the one shown when the page opens.
 export const OFFICES = [
     {
         city: 'Karkala',
+        postalCode: '574104',
         addressLines: ['2nd floor, Prime City Center', 'Sadanand Kamath Road', 'Karkala, Karnataka 574104'],
         ...mapLinks('Elogixa Technology India Private Limited Karkala'),
     },
     {
         city: 'Bengaluru',
+        postalCode: '560048',
         addressLines: ['S-1207, 2nd floor, Tower A, Ardente Office One', '5 Hoodi Circle, ITPB Main Road, Mahadevpura', 'Bengaluru, Karnataka 560048'],
         ...mapLinks('Ardente Office One, Hoodi Circle, Mahadevapura, Bengaluru 560048'),
     },
@@ -43,9 +48,24 @@ export const CLIENTS = [
     { name: 'Liquid Telecom', logo: 'liquid-telecom' },
 ];
 
+// Logos are in public/partners, with the same two-file naming as the client logos.
 export const PARTNERS = [
-    'Dell', 'HP', 'Hewlett Packard Enterprise', 'Lenovo', 'Cisco', 'Fortinet', 'Palo Alto Networks', 'Barracuda',
-    'Rittal', 'APC', 'Eaton', 'Ricoh', 'Hikvision', 'Motorola', 'Mitel', 'Adobe',
+    { name: 'Dell', logo: 'dell' },
+    { name: 'HP', logo: 'hp' },
+    { name: 'Hewlett Packard Enterprise', logo: 'hpe' },
+    { name: 'Lenovo', logo: 'lenovo' },
+    { name: 'Cisco', logo: 'cisco' },
+    { name: 'Fortinet', logo: 'fortinet' },
+    { name: 'Palo Alto Networks', logo: 'palo-alto' },
+    { name: 'Barracuda', logo: 'barracuda' },
+    { name: 'Rittal', logo: 'rittal' },
+    { name: 'APC', logo: 'apc' },
+    { name: 'Eaton', logo: 'eaton' },
+    { name: 'Ricoh', logo: 'ricoh' },
+    { name: 'Hikvision', logo: 'hikvision' },
+    { name: 'Motorola', logo: 'motorola' },
+    { name: 'Mitel', logo: 'mitel' },
+    { name: 'Adobe', logo: 'adobe' },
 ];
 
 // `title` is the value stored with each enquiry, so keep it stable.
@@ -151,6 +171,10 @@ export const SERVICE_GROUPS = [
 ];
 
 export const SERVICES = SERVICE_GROUPS.flatMap((group) => group.services);
+
+// Listed in the footer, in this order. The rest are behind its "View more" link.
+export const FOOTER_SERVICES = ['managed-it', 'infrastructure', 'data-center', 'printing', 'software', 'repairs']
+    .map((slug) => SERVICES.find((service) => service.slug === slug));
 
 // `request` is the position of one of the service's ready-made requests, if one was picked.
 export const enquiryLink = (slug, request) => (

@@ -2,8 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import Wipe from '../components/Wipe';
 import PageTitle from '../components/PageTitle';
+import Partners from '../components/Partners';
 import ServiceRequests from '../components/ServiceRequests';
-import { PARTNERS, SERVICE_GROUPS } from '../data/site';
+import { SERVICE_GROUPS } from '../data/site';
 
 const Services = () => (
     <main id="main" tabIndex={-1} className="pt-16 bg-background">
@@ -16,11 +17,11 @@ const Services = () => (
             </div>
             <nav aria-label="Services on this page" className="space-y-6">
                 {SERVICE_GROUPS.map((group) => (
-                    <div key={group.name} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4">
-                        <p>{group.name}</p>
-                        <ul className="space-y-1.5">
+                    <div key={group.name} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-7">
+                        <p className={`tone-${group.name.toLowerCase()} self-start justify-self-start px-2.5 py-1 -mt-1 font-bold`}>{group.name}</p>
+                        <ul className="-mt-1">
                             {group.services.map(({ slug, title }) => (
-                                <li key={slug}><Link to={`#${slug}`} className="site-link font-semibold">{title}</Link></li>
+                                <li key={slug}><Link to={`#${slug}`} className="jump-link">{title}</Link></li>
                             ))}
                         </ul>
                     </div>
@@ -56,9 +57,7 @@ const Services = () => (
                 <h2 className="display text-4xl">Brands we work with</h2>
                 <p className="mt-4 text-lg leading-relaxed max-w-[30ch]">We recommend what suits your site, not one supplier’s range.</p>
             </div>
-            <ul className="flex flex-wrap gap-x-8 gap-y-3 text-2xl sm:text-3xl font-semibold leading-tight">
-                {PARTNERS.map((name) => <li key={name}>{name}</li>)}
-            </ul>
+            <Partners />
         </section>
     </main>
 );

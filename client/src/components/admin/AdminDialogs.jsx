@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Dialog from '../Dialog';
 import Field from '../Field';
 import { FilterSelect } from './AdminUI';
-import { EXPERIENCE_OPTIONS, STATUSES, endOfDay, matchesExperience } from './shared';
+import { EXPERIENCE_OPTIONS, STATUSES, endOfDay, isPdf, matchesExperience, saveResume } from './shared';
 
 // Runs a delete, keeping the dialog open with an error if it fails. `onConfirm` resolves to true on success.
 const DeleteForm = ({ canDelete = true, label, onConfirm, onClose, children }) => {
@@ -115,17 +115,44 @@ export const DeleteApplicationsDialog = ({ applications, roleOptions, onConfirm,
     );
 };
 
-export const ResumeDialog = ({ application, onClose }) => {
-    const url = application.resumePath;
-    const isWordFile = url.toLowerCase().includes('.doc');
+export const ResumeDialog = ({ application, loadResume, onClose }) => {
+    const [file, setFile] = useState(null);
+    const [pdfUrl, setPdfUrl] = useState('');
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        let isOpen = true;
+        let url = '';
+        loadResume(application).then((loaded) => {
+            if (!isOpen) return;
+            if (isPdf(loaded)) {
+                url = URL.createObjectURL(loaded);
+                setPdfUrl(url);
+            }
+            setFile(loaded);
+        }).catch((err) => {
+            if (!isOpen) return;
+            setError(err.response?.status === 404
+                ? 'This resume no longer exists.'
+                : 'The resume didn’t open. Close this and try again. If that doesn’t work, log out and back in.');
+        });
+        return () => {
+            isOpen = false;
+            if (url) URL.revokeObjectURL(url);
+        };
+    }, [application, loadResume]);
 
     return (
-        <Dialog title={application.name} onClose={onClose} closeOnBackdrop size="large">
-            <iframe
-                src={isWordFile ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}` : url}
-                className="w-full h-[72dvh] border border-line"
-                title={`${application.name}’s resume`}
-            />
+        <Dialog title={application.name} onClose={onClose} closeOnBackdrop size={pdfUrl ? 'large' : 'small'}>
+            {error && <p role="alert" className="site-error">{error}</p>}
+            {!file && !error && <p role="status" className="text-lg">Opening resume…</p>}
+            {pdfUrl && <iframe src={pdfUrl} className="w-full h-[72dvh] border border-line" title={`${application.name}’s resume`} />}
+            {file && !pdfUrl && (
+                <>
+                    <p className="text-lg mb-6">This resume is a Word file. Download it to read it.</p>
+                    <button type="button" onClick={() => saveResume(application, file)} className="btn-primary">Download resume</button>
+                </>
+            )}
         </Dialog>
     );
 };

@@ -3,7 +3,7 @@ import { PanelHeader } from './AdminUI';
 
 const AdminRequestsPanel = ({ requests, busyIds, onApprove, onDecline }) => (
     <section>
-        <PanelHeader title="Admin requests" note="Approved people can see every applicant and message, so only approve people you know." />
+        <PanelHeader title="Admin requests" note="Approved people can see every applicant and message, so only approve people you know. If you decline, they keep a normal account." />
         {requests.length === 0 ? (
             <p className="py-10 text-lg">No one is waiting for approval.</p>
         ) : (

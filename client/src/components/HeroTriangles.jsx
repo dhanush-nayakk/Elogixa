@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { SERVICE_GROUPS } from '../data/site';
 import { DataCenterScene, NeuralNetworkScene, ProcessorScene } from './HeroScenes';
 
 // Same geometry as the triangles in the Elogixa logo. Each one leads to a service group:
@@ -31,16 +32,27 @@ const PIECES = [
 const toPoints = (points) => points.map((point) => point.join(',')).join(' ');
 const between = (from, to, amount) => from.map((value, axis) => value + (to[axis] - value) * amount);
 
-const HeroTriangles = ({ className = '' }) => (
+const HeroTriangles = ({ className = '', onActiveChange }) => (
     <svg viewBox="400 0 650 735" className={className} role="group" aria-label="Services">
         {PIECES.map(({ name, base: [start, end], apex, band, scene }) => {
             const slug = name.toLowerCase();
+            const { services } = SERVICE_GROUPS.find((group) => group.name === name);
+            const activate = () => onActiveChange(name);
+            const deactivate = () => onActiveChange(null);
             const [dx, dy] = [end[0] - start[0], end[1] - start[1]];
             const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
             const triangle = toPoints([start, end, apex]);
             return (
                 <g key={name} className={`hero-piece hero-piece-${slug}`}>
-                    <Link to={`/services#${slug}`} className="hero-link" aria-label={`${name}: see these services`}>
+                    <Link
+                        to={`/services#${slug}`}
+                        className="hero-link"
+                        aria-label={`${name}: ${services.map(({ title }) => title).join(', ')}`}
+                        onMouseEnter={activate}
+                        onMouseLeave={deactivate}
+                        onFocus={activate}
+                        onBlur={deactivate}
+                    >
                         <clipPath id={`hero-${slug}`}><polygon points={triangle} /></clipPath>
                         <g clipPath={`url(#hero-${slug})`}>
                             {scene}

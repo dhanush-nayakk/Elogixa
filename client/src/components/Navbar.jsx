@@ -5,6 +5,7 @@ import AuthModal from './AuthModal';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 import { CONTACT } from '../data/site';
+import { scrollToTarget } from '../scroll';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -15,10 +16,7 @@ const Navbar = () => {
         return storedUser ? JSON.parse(storedUser) : null;
     });
 
-    const handleNavClick = () => {
-        window.scrollTo(0, 0);
-        setIsOpen(false);
-    };
+    const handleNavClick = () => setIsOpen(false);
 
     const handleAuthSuccess = (user) => {
         setAuthUser(user);
@@ -31,7 +29,7 @@ const Navbar = () => {
         setAuthUser(null);
         setIsProfileOpen(false);
         setIsOpen(false);
-        window.scrollTo(0, 0);
+        scrollToTarget(0);
     };
 
     const renderNavLinks = (className) => (
