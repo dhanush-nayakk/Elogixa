@@ -11,9 +11,10 @@ const {
     deleteAllApplications
 } = require('../controllers/applicationController');
 const { protect, admin } = require('../middleware/authMiddleware');
+const { createFormLimit } = require('../middleware/rateLimits');
 
 // POST submit application (Public)
-router.post('/', upload.single('resume'), submitApplication);
+router.post('/', createFormLimit(), upload.single('resume'), submitApplication);
 
 // GET all applications (Admin)
 router.get('/', protect, admin, getAllApplications);

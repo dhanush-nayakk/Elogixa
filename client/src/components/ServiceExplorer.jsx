@@ -59,8 +59,8 @@ const ServiceExplorer = () => {
         <div ref={ref} className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-16">
             <div className="space-y-10">
                 {SERVICE_GROUPS.map((group) => (
-                    <div key={group.name} className="grid sm:grid-cols-[4.5rem_minmax(0,1fr)] gap-x-6 gap-y-2">
-                        <h3 className="text-lg sm:pt-4 font-medium">{group.name}</h3>
+                    <div key={group.name} className="grid sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-6 gap-y-3">
+                        <h3 className={`tone-${group.name.toLowerCase()} self-start justify-self-start px-2.5 py-1 sm:mt-3 font-bold`}>{group.name}</h3>
                         <ul>
                             {group.services.map((service) => {
                                 const isSelected = service.slug === selectedSlug;

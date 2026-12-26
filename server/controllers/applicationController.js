@@ -5,6 +5,7 @@ const { uploadResume, fetchResume, deleteResume } = require('../services/resumeS
 const { evaluateResume } = require('../services/atsService');
 const pdfParse = require('pdf-parse');
 const mammoth = require('mammoth');
+const parseDate = require('../utils/parseDate');
 
 
 const submitApplication = async (req, res) => {
@@ -216,14 +217,11 @@ const toggleSavedResume = async (req, res) => {
 
 const deleteAllApplications = async (req, res) => {
     try {
-        const { before, jobRole, status, experience, atsScore } = req.query;
+        const { jobRole, status, experience, atsScore } = req.query;
+        const before = parseDate(req.query.before);
+        if (!before) return res.status(400).json({ message: 'A valid date is required' });
 
-        const filter = {};
-
-        // Date filter — required
-        if (before) {
-            filter.submittedAt = { $lt: new Date(before) };
-        }
+        const filter = { submittedAt: { $lt: before } };
 
         // Status filter
         if (status && status !== 'all') {

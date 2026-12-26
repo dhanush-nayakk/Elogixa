@@ -16,10 +16,6 @@
   --color-danger: var(--danger);
   --color-error: var(--error);
   --color-error-text: var(--error-text);
-  --color-success: var(--success);
-  --color-success-text: var(--success-text);
-  --color-warning: var(--warning);
-  --color-warning-text: var(--warning-text);
 }
 
 :root {
@@ -40,10 +36,6 @@
   --danger: #a3271b;
   --error: #fde8e6;
   --error-text: #8f1d14;
-  --success: #e3f4e4;
-  --success-text: #1d5a20;
-  --warning: #fdf0cc;
-  --warning-text: #5c4300;
   --status-review: #2f6fd0;
   --status-rejected: #c0392b;
   --status-accepted: #1d7a24;
@@ -68,10 +60,6 @@
   --danger: #ff9d90;
   --error: #4d211c;
   --error-text: #ffc9c1;
-  --success: #1f3f22;
-  --success-text: #bfeac1;
-  --warning: #4a3a0f;
-  --warning-text: #fbe1a0;
   --status-review: #75a7f5;
   --status-rejected: #f0705f;
   --status-accepted: #35a03d;

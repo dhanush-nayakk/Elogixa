@@ -52,10 +52,10 @@ const Services = () => (
             </section>
         ))}
 
-        <section className="site-width py-16 sm:py-24 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] gap-x-16 gap-y-8">
-            <div>
-                <h2 className="display text-4xl">Brands we work with</h2>
-                <p className="mt-4 text-lg leading-relaxed max-w-[30ch]">We recommend what suits your site, not one supplier’s range.</p>
+        <section className="site-width py-16 sm:py-24">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 mb-12">
+                <h2 className="display text-4xl sm:text-5xl">Brands we work with</h2>
+                <p className="text-lg leading-relaxed max-w-[34ch]">We recommend what suits your site, not one supplier’s range.</p>
             </div>
             <Partners />
         </section>
