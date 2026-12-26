@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Field from './Field';
 import { CONTACT, SERVICES, isReadyMadeRequest } from '../data/site';
 
@@ -91,6 +91,8 @@ const ContactForm = () => {
             <Field id="contact-message" label="How can we help?">
                 <textarea rows="5" {...fieldProps('message')} />
             </Field>
+
+            <p>We use these details to reply to you. <Link to="/privacy" target="_blank" className="site-link">How we use your details</Link></p>
 
             <button type="submit" disabled={loading} className="btn-primary w-full sm:w-auto disabled:opacity-60 disabled:cursor-wait">
                 {loading ? 'Sending…' : 'Send message'}

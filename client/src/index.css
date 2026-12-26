@@ -170,6 +170,15 @@
     }
   }
 
+  /* Centred above the 56px chat button, whose position is set in Chatbot.jsx. */
+  .scroll-top {
+    @apply fixed z-40 right-5 bottom-[5.25rem] sm:right-7 sm:bottom-[5.75rem] size-12 grid place-items-center bg-surface text-primary border border-primary cursor-pointer invisible opacity-0 translate-y-2 transition-all duration-200 motion-reduce:transition-none hover:bg-accent hover:text-[#262626] hover:border-accent;
+
+    &.is-visible {
+      @apply visible opacity-100 translate-y-0;
+    }
+  }
+
   .skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-5 focus:py-3 focus:bg-surface focus:text-primary focus:font-semibold;
   }
@@ -226,6 +235,32 @@
 
   .job-row {
     @apply grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-x-16 gap-y-6 border-t-2 border-primary pt-7 pb-14;
+  }
+
+  .dash-list > li {
+    @apply relative pl-6;
+
+    &::before {
+      content: '';
+      @apply absolute left-0 top-[0.7em] w-2.5 h-[3px] bg-accent;
+    }
+  }
+
+  /* The negative margin keeps the names lined up while the fill extends past them. */
+  .jump-link {
+    @apply inline-block -mx-3 px-3 py-1 font-semibold transition-colors duration-200;
+
+    &:is(:hover, :focus-visible) {
+      @apply bg-accent text-[#262626];
+    }
+
+    &:focus-visible {
+      outline-color: var(--primary);
+    }
+  }
+
+  .privacy-row {
+    @apply grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-16 gap-y-4 border-t border-line py-9;
   }
 
   /* One colour per service group, matching the hero triangles. */
@@ -363,9 +398,36 @@
   filter: brightness(0.72);
 }
 
+.hero-mark {
+  width: 100%;
+  max-width: 36rem;
+  margin: 2.5rem auto 0;
+}
+
+@media (min-width: 64rem) {
+  .hero-mark {
+    /* On wide screens the triangles use the empty margin, stopping short of the chat button. */
+    --spill: max(0px, (100vw - 79rem) / 2 - 6.5rem);
+    /* Fits the space beside the headline, and the screen height left under the top bar. */
+    width: min(40.5vw, (100svh - 9rem) * 650 / 735);
+    max-width: none;
+    margin: 0 calc(-1 * var(--spill)) 0 0;
+  }
+}
+
+.hero-text {
+  grid-area: 1 / 1;
+  transition: opacity 200ms;
+}
+
 .hero-link {
   cursor: pointer;
   outline: none;
+  transition: opacity 200ms;
+}
+
+.hero-mark:has(.hero-link:is(:hover, :focus-visible)) .hero-link:not(:hover, :focus-visible) {
+  opacity: 0.4;
 }
 
 .hero-label {
@@ -398,12 +460,6 @@
 
 .hero-focus {
   fill: none;
-}
-
-.hero-link:hover .hero-label {
-  text-decoration: underline;
-  text-decoration-thickness: 4px;
-  text-underline-offset: 6px;
 }
 
 .hero-link:focus-visible .hero-focus {
@@ -462,7 +518,7 @@ main:focus {
   .hero-link {
     transform-box: fill-box;
     transform-origin: center;
-    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms;
   }
 
   .hero-link:hover {

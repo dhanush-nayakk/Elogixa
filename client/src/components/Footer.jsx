@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
-import { CONTACT, OFFICES, SERVICES, SOCIAL_LINKS } from '../data/site';
+import { CONTACT, FOOTER_SERVICES, OFFICES, SOCIAL_LINKS } from '../data/site';
 
 const Footer = () => (
     <footer className="bg-background pt-14 pb-8">
@@ -12,9 +12,9 @@ const Footer = () => (
                 <nav aria-label="Footer">
                     <h2 className="font-bold mb-3">Company</h2>
                     <ul className="space-y-2">
-                        <li><Link to="/" onClick={() => window.scrollTo(0, 0)} className="site-link-quiet">Home</Link></li>
-                        <li><Link to="/services" onClick={() => window.scrollTo(0, 0)} className="site-link-quiet">Our services</Link></li>
-                        <li><Link to="/jobs" onClick={() => window.scrollTo(0, 0)} className="site-link-quiet">Careers</Link></li>
+                        <li><Link to="/" className="site-link-quiet">Home</Link></li>
+                        <li><Link to="/services" className="site-link-quiet">Our services</Link></li>
+                        <li><Link to="/jobs" className="site-link-quiet">Careers</Link></li>
                     </ul>
                     <h2 className="font-bold mt-8 mb-3">Follow us</h2>
                     <ul className="space-y-2">
@@ -26,10 +26,11 @@ const Footer = () => (
 
                 <div>
                     <h2 className="font-bold mb-3">Services</h2>
-                    <ul className="space-y-2">
-                        {SERVICES.map(({ slug, title }) => (
+                    <ul className="dash-list space-y-2">
+                        {FOOTER_SERVICES.map(({ slug, title }) => (
                             <li key={slug}><Link to={`/services#${slug}`} className="site-link-quiet">{title}</Link></li>
                         ))}
+                        <li><Link to="/services" aria-label="View more services" className="site-link font-semibold">View more</Link></li>
                     </ul>
                 </div>
 
@@ -45,9 +46,10 @@ const Footer = () => (
                 </div>
             </div>
 
-            <p className="mt-14 text-sm">
-                &copy; {new Date().getFullYear()} Elogixa Technology India Pvt Ltd. All rights reserved.
-            </p>
+            <div className="mt-14 text-sm flex flex-wrap gap-x-8 gap-y-2">
+                <p>&copy; {new Date().getFullYear()} Elogixa Technology India Pvt Ltd. All rights reserved.</p>
+                <Link to="/privacy" className="site-link-quiet">Privacy</Link>
+            </div>
         </div>
     </footer>
 );

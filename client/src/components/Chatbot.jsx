@@ -43,6 +43,7 @@ const Chatbot = () => {
             </style>
 
             <df-messenger
+                data-lenis-prevent="" // the chat scrolls itself, not the page behind it
                 intent="WELCOME"
                 wait-open="" // greet when the chat is opened, not in a popup over the page
                 chat-title="Elogixa"

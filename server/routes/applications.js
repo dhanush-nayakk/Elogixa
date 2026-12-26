@@ -4,6 +4,7 @@ const upload = require('../config/multer');
 const {
     submitApplication,
     getAllApplications,
+    getResume,
     updateApplicationStatus,
     toggleSavedResume,
     deleteApplication,
@@ -16,6 +17,9 @@ router.post('/', upload.single('resume'), submitApplication);
 
 // GET all applications (Admin)
 router.get('/', protect, admin, getAllApplications);
+
+// GET an application's resume file (Admin)
+router.get('/:id/resume', protect, admin, getResume);
 
 // DELETE all applications before a date (Admin)
 router.delete('/', protect, admin, deleteAllApplications);

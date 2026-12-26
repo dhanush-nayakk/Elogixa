@@ -1,5 +1,12 @@
 const mongoose = require('mongoose');
 
+// Where the resume is stored never leaves the server. Admins open it through /api/applications/:id/resume.
+const hideResumeLocation = (doc, output) => {
+    delete output.resumePublicId;
+    delete output.resumePath;
+    return output;
+};
+
 const applicationSchema = new mongoose.Schema({
     jobId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -31,9 +38,13 @@ const applicationSchema = new mongoose.Schema({
         required: true,
         min: 0,
     },
+    // Cloudinary ID of a private file. See services/resumeStorage.js.
+    resumePublicId: {
+        type: String,
+    },
+    // Public link, only on applications from before resumes were private.
     resumePath: {
         type: String,
-        required: true,
     },
     resumeOriginalName: {
         type: String,
@@ -68,6 +79,9 @@ const applicationSchema = new mongoose.Schema({
         type: Date,
         default: Date.now,
     },
+}, {
+    toJSON: { transform: hideResumeLocation },
+    toObject: { transform: hideResumeLocation },
 });
 
 applicationSchema.index({ jobId: 1, email: 1 }, { unique: true });

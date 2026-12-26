@@ -9,7 +9,7 @@ import JobsPanel from '../components/admin/JobsPanel';
 import MessagesPanel from '../components/admin/MessagesPanel';
 import SavedPanel from '../components/admin/SavedPanel';
 import { DeleteApplicationsDialog, DeleteItemDialog, DeleteMessagesDialog, ResumeDialog } from '../components/admin/AdminDialogs';
-import { endOfDay } from '../components/admin/shared';
+import { endOfDay, saveResume } from '../components/admin/shared';
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '';
 const EMPTY_DATA = { jobs: [], applications: [], messages: [], pendingAdmins: [] };
@@ -134,12 +134,32 @@ const AdminDashboard = () => {
         { success: 'Messages deleted' },
     );
 
+    const loadResume = useCallback(({ _id }) => (
+        authAxios.get(`/applications/${_id}/resume`, { responseType: 'blob' }).then(({ data }) => data)
+    ), [authAxios]);
+
+    const handleDownloadResume = async (application) => {
+        setBusyIds((current) => ({ ...current, [application._id]: true }));
+        try {
+            saveResume(application, await loadResume(application));
+        } catch (err) {
+            console.error(err);
+            if (err.response?.status === 401) logOut();
+            else toast.error(err.response?.status === 404 ? 'This resume no longer exists' : 'Couldn’t download the resume');
+        }
+        setBusyIds((current) => ({ ...current, [application._id]: false }));
+    };
+
     const handleDeleteApplications = (date, filters) => {
         const params = { before: endOfDay(date).toISOString() };
         Object.entries(filters).forEach(([name, value]) => {
             if (value !== 'all') params[name] = value;
         });
-        return runAction(() => authAxios.delete('/applications', { params }), { success: 'Applications deleted' });
+        return runAction(() => authAxios.delete('/applications', { params }), {
+            success: ({ deletedCount, keptCount }) => (keptCount > 0
+                ? `${deletedCount} deleted. ${keptCount} kept because the resume couldn’t be deleted. Try again.`
+                : 'Applications deleted'),
+        });
     };
 
     const askToDelete = (type, nameKey) => (item) => setDialog({ kind: 'delete-item', type, id: item._id, name: item[nameKey] });
@@ -165,7 +185,7 @@ const AdminDashboard = () => {
         <div className="min-h-screen bg-background lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
             <div className="bg-panel text-white lg:sticky lg:top-0 lg:h-screen flex flex-col">
                 <div className="flex items-center justify-between px-4 sm:px-6 py-4 lg:py-7">
-                    <img src="/elogixa-logo.png" alt="Elogixa admin" className="h-11 lg:h-14 w-auto brightness-0 invert" />
+                    <img src="/elogixa-logo-dark.png" alt="Elogixa admin" className="h-11 lg:h-14 w-auto" />
                     <div className="lg:hidden flex items-center gap-3">
                         <ThemeToggle className="p-3" />
                         <button type="button" onClick={logOut} className="site-link font-semibold cursor-pointer">Log out</button>
@@ -209,6 +229,7 @@ const AdminDashboard = () => {
                                 onStatusChange={handleStatusChange}
                                 onToggleSaved={handleToggleSaved}
                                 onViewResume={viewResume}
+                                onDownloadResume={handleDownloadResume}
                                 onDelete={askToDelete('application', 'name')}
                                 onBulkDelete={() => setDialog({ kind: 'delete-applications' })}
                             />
@@ -229,7 +250,7 @@ const AdminDashboard = () => {
                 )}
             </main>
 
-            {dialog?.kind === 'resume' && <ResumeDialog application={dialog.application} onClose={closeDialog} />}
+            {dialog?.kind === 'resume' && <ResumeDialog application={dialog.application} loadResume={loadResume} onClose={closeDialog} />}
             {dialog?.kind === 'delete-item' && (
                 <DeleteItemDialog type={dialog.type} name={dialog.name} onConfirm={() => handleDeleteItem(dialog)} onClose={closeDialog} />
             )}

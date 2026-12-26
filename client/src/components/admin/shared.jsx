@@ -37,4 +37,21 @@ export const endOfDay = (date) => {
     return end;
 };
 
+export const isPdf = (file) => file.type === 'application/pdf';
+
+const resumeExtension = (file) => {
+    if (isPdf(file)) return 'pdf';
+    return file.type === 'application/msword' ? 'doc' : 'docx';
+};
+
+// Saves an already loaded resume to the admin's computer.
+export const saveResume = ({ name }, file) => {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${name} resume.${resumeExtension(file)}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
 export const jobTitle = (application) => application.jobId?.title || 'Deleted job';

@@ -1,8 +1,8 @@
 import React from 'react';
 
 // Page headline whose words rise into place, one after another, when the page opens.
-const PageTitle = ({ children, className = '' }) => (
-    <h1 className={`display text-[clamp(2.5rem,5.3vw,5rem)] ${className}`}>
+const PageTitle = ({ children, className = '', size = 'text-[clamp(min(2.5rem,11vw),5.3vw,5rem)]' }) => (
+    <h1 className={`display ${size} ${className}`}>
         {children.split(' ').map((word, index) => (
             <React.Fragment key={index}>
                 {index > 0 && ' '}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 import Dialog from './Dialog';
 import Field from './Field';
 
@@ -76,6 +77,11 @@ const ApplyDialog = ({ job, onClose }) => {
                         className="site-field site-file"
                     />
                 </Field>
+
+                <p className="text-sm">
+                    We use AI to compare your resume with this job, and our team reviews the result.{' '}
+                    <Link to="/privacy" target="_blank" className="site-link">How we use your details</Link>
+                </p>
 
                 <div className="dialog-actions">
                     {error && <p role="alert" className="site-error">{error}</p>}

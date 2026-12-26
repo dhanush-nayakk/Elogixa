@@ -13,7 +13,7 @@ const matchesSkill = (app, search) => {
     return (app.jobId?.skills || []).some(includes) && !(app.missingSkills || []).some(includes);
 };
 
-const ApplicationsPanel = ({ applications, roleOptions, busyIds, onStatusChange, onToggleSaved, onViewResume, onDelete, onBulkDelete }) => {
+const ApplicationsPanel = ({ applications, roleOptions, busyIds, onStatusChange, onToggleSaved, onViewResume, onDownloadResume, onDelete, onBulkDelete }) => {
     const [filters, setFilters] = useState(NO_FILTERS);
     const setFilter = (name) => (value) => setFilters((current) => ({ ...current, [name]: value }));
     const isFiltered = Object.keys(NO_FILTERS).some((name) => filters[name] !== NO_FILTERS[name]);
@@ -102,7 +102,7 @@ const ApplicationsPanel = ({ applications, roleOptions, busyIds, onStatusChange,
                                         <td>
                                             <div className="flex items-center gap-1">
                                                 <button type="button" onClick={() => onViewResume(app)} aria-label={`View ${app.name}’s resume`} className="site-link font-semibold mr-1 cursor-pointer">View</button>
-                                                <a href={app.resumePath} download target="_blank" rel="noopener noreferrer" aria-label={`Download ${app.name}’s resume`} title="Download" className="admin-icon"><Download size={18} aria-hidden="true" /></a>
+                                                <button type="button" onClick={() => onDownloadResume(app)} disabled={isBusy} aria-label={`Download ${app.name}’s resume`} title="Download" className="admin-icon"><Download size={18} aria-hidden="true" /></button>
                                                 <button
                                                     type="button"
                                                     onClick={() => onToggleSaved(app)}
