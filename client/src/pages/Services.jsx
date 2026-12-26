@@ -1,93 +1,66 @@
 import React from 'react';
-// eslint-disable-next-line no-unused-vars
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import Wipe from '../components/Wipe';
+import PageTitle from '../components/PageTitle';
+import ServiceRequests from '../components/ServiceRequests';
+import { PARTNERS, SERVICE_GROUPS } from '../data/site';
 
-const Services = () => {
-    const services = [
-        {
-            image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80",
-            title: "Fully Managed IT Services",
-            description: "End-to-end management of your IT operations, ensuring reliability, security, and peak performance."
-        },
-        {
-            image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80",
-            title: "IT Infrastructure Solutions",
-            description: "Robust framework design for networks, servers, and storage to engage your digital transformation."
-        },
-        {
-            image: "/Data_centers.webp",
-            title: "Data Center Solutions",
-            description: "Scalable, secure, and efficient data center management and design solutions."
-        },
-        {
-            image: "https://images.unsplash.com/photo-1562564055-71e051d33c19?auto=format&fit=crop&w=800&q=80",
-            title: "Managed Printing Services",
-            description: "Cost-effective and efficient printing solutions to streamline your document workflow."
-        },
-        {
-            image: "https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?auto=format&fit=crop&w=800&q=80",
-            title: "Software Solutions",
-            description: "Custom software development and integration to meet your unique business challenges."
-        },
-        {
-            image: "https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=800&q=80",
-            title: "Desktop & Laptop Repairs",
-            description: "Expert repair and maintenance services for your hardware assets including UPS systems."
-        }
-    ];
-
-    return (
-        <div className="pt-24 bg-[#f7f8f2] min-h-screen pb-16 sm:pb-20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="text-center mb-12 sm:mb-16"
-                >
-                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-800 mb-4">Our Services</h1>
-                    <p className="text-slate-600 max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">
-                        We offer a comprehensive range of IT services and solutions designed to help your business thrive in the digital age. Our expertise spans infrastructure, managed services, and custom software.
-                    </p>
-                </motion.div>
-
-                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
-                    {services.map((service, index) => (
-                        <ServiceCard
-                            key={index}
-                            index={index}
-                            image={service.image}
-                            title={service.title}
-                            description={service.description}
-                        />
-                    ))}
-                </div>
+const Services = () => (
+    <main id="main" tabIndex={-1} className="pt-16 bg-background">
+        <header className="site-width pt-14 pb-12 sm:pt-20 sm:pb-16 grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-x-16 gap-y-10 items-end">
+            <div>
+                <PageTitle className="max-w-[16ch]">What we run, build and repair</PageTitle>
+                <p className="page-intro mt-6 text-lg sm:text-xl leading-relaxed max-w-[52ch]">
+                    Take one service or hand over the lot. Tell us what you have today and we’ll work from there.
+                </p>
             </div>
-        </div>
-    );
-};
+            <nav aria-label="Services on this page" className="space-y-6">
+                {SERVICE_GROUPS.map((group) => (
+                    <div key={group.name} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4">
+                        <p>{group.name}</p>
+                        <ul className="space-y-1.5">
+                            {group.services.map(({ slug, title }) => (
+                                <li key={slug}><Link to={`#${slug}`} className="site-link font-semibold">{title}</Link></li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </nav>
+        </header>
 
-const ServiceCard = ({ image, title, description, index }) => (
-    <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ delay: index * 0.1, duration: 0.5 }}
-        whileHover={{ y: -10 }}
-        className="group overflow-hidden bg-white rounded-2xl border border-[#ece7d8] hover:border-[#e5cf77] transition-all duration-300 shadow-sm hover:shadow-xl"
-    >
-        <div className="h-48 sm:h-52 overflow-hidden">
-            <img
-                src={image}
-                alt={title}
-                className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
-            />
-        </div>
-        <div className="p-6">
-            <h3 className="text-xl font-bold mb-3 text-slate-800 group-hover:text-accent transition-colors">{title}</h3>
-            <p className="text-slate-600 leading-relaxed">{description}</p>
-        </div>
-    </motion.div>
+        {SERVICE_GROUPS.map((group) => (
+            <section key={group.name} id={group.name.toLowerCase()} className={`scroll-mt-16 tone-${group.name.toLowerCase()}`}>
+                <div className="site-width py-14 sm:py-20 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] gap-x-16 gap-y-10">
+                    <div className="lg:sticky lg:top-28 self-start">
+                        <h2 className="display text-5xl sm:text-6xl">{group.name}</h2>
+                        <p className="mt-4 text-lg leading-relaxed max-w-[30ch]">{group.summary}</p>
+                    </div>
+                    <ul className="space-y-16">
+                        {group.services.map((service) => (
+                            <li key={service.slug} id={service.slug} className="scroll-mt-24 grid sm:grid-cols-2 gap-x-10 gap-y-5 items-start">
+                                <Wipe><img src={service.image} alt={service.alt} loading="lazy" className="w-full aspect-[3/2] object-cover" /></Wipe>
+                                <div>
+                                    <h3 className="text-2xl font-bold leading-tight">{service.title}</h3>
+                                    <p className="mt-3 text-lg leading-relaxed">{service.description}</p>
+                                    <ServiceRequests service={service} />
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+        ))}
+
+        <section className="site-width py-16 sm:py-24 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] gap-x-16 gap-y-8">
+            <div>
+                <h2 className="display text-4xl">Brands we work with</h2>
+                <p className="mt-4 text-lg leading-relaxed max-w-[30ch]">We recommend what suits your site, not one supplier’s range.</p>
+            </div>
+            <ul className="flex flex-wrap gap-x-8 gap-y-3 text-2xl sm:text-3xl font-semibold leading-tight">
+                {PARTNERS.map((name) => <li key={name}>{name}</li>)}
+            </ul>
+        </section>
+    </main>
 );
 
 export default Services;

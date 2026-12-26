@@ -19,11 +19,14 @@ const Chatbot = () => {
                 {`
                     df-messenger {
                         --df-messenger-button-titlebar-color: #f5b61b;
-                        --df-messenger-chat-background-color: #fffdf8;
-                        --df-messenger-font-color: #0f172a;
+                        --df-messenger-chat-background-color: var(--surface);
+                        --df-messenger-font-color: var(--primary);
                         --df-messenger-send-icon: #f5b61b;
-                        --df-messenger-user-message: #f5b61b;
-                        --df-messenger-bot-message: #f7f5ec;
+                        --df-messenger-user-message: var(--chat-reply);
+                        --df-messenger-bot-message: var(--subtle);
+                        --df-messenger-input-box-color: var(--surface);
+                        --df-messenger-input-font-color: var(--primary);
+                        --df-messenger-input-placeholder-font-color: var(--field-line);
                         position: fixed;
                         z-index: 50;
                         right: 1.5rem;
@@ -41,6 +44,7 @@ const Chatbot = () => {
 
             <df-messenger
                 intent="WELCOME"
+                wait-open="" // greet when the chat is opened, not in a popup over the page
                 chat-title="Elogixa"
                 agent-id="81a93501-7817-4cf8-a875-1cc90bf221ad"
                 language-code="en"

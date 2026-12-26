@@ -3,9 +3,24 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/elogixa-logo.webp" />
+  <link rel="icon" type="image/webp" href="/elogixa-logo.webp" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise IT Solutions for Digital Transformation</title>
+  <meta name="description" content="Elogixa runs, builds and repairs business IT: networks, servers, data centers, printing, software and laptops." />
+  <script>
+    // Set the theme before the first paint. Keep the key and rules in step with src/theme.js.
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('elogixaTheme'); } catch (e) { /* storage blocked */ }
+      if (choice !== 'dark' && choice !== 'light') {
+        choice = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = choice;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" />
+  <title>Elogixa | Managed IT, infrastructure and repairs</title>
 </head>
 
 <body>
