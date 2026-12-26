@@ -2,10 +2,11 @@ const express = require('express');
 const router = express.Router();
 const { submitContactMessage, getAllMessages, deleteMessage, deleteAllMessages } = require('../controllers/contactController');
 const { protect, admin } = require('../middleware/authMiddleware');
+const { createFormLimit } = require('../middleware/rateLimits');
 
 // @desc    Submit a contact message
 // @route   POST /api/contact
-router.post('/', submitContactMessage);
+router.post('/', createFormLimit(), submitContactMessage);
 
 // @desc    Get all contact messages
 // @route   GET /api/contact

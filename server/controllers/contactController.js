@@ -1,10 +1,9 @@
 const Contact = require('../models/Contact');
 const { sendContactNotificationEmail } = require('../services/emailService');
+const parseDate = require('../utils/parseDate');
 
 const dialogflowWebhook = async (req, res) => {
     try {
-        console.log("Webhook Body:", JSON.stringify(req.body, null, 2));
-
         const queryResult = req.body.queryResult || {};
         const params = queryResult.parameters || {};
         const allParamsPresent = queryResult.allRequiredParamsPresent;
@@ -33,7 +32,7 @@ const dialogflowWebhook = async (req, res) => {
             fulfillmentText: `Thank you, ${name}! 🙏 Your enquiry has been successfully received. Our team will review your request and get in touch with you at ${email} within 1–2 business days. We look forward to working with you!`
         });
     } catch (error) {
-        console.error("Webhook error:", error);
+        console.error("Webhook error:", error.message);
         return res.json({
             fulfillmentText: "Something went wrong. Please try again later."
         });
@@ -89,9 +88,10 @@ const deleteMessage = async (req, res) => {
 
 const deleteAllMessages = async (req, res) => {
     try {
-        const { before } = req.query;
-        const filter = before ? { createdAt: { $lt: new Date(before) } } : {};
-        const result = await Contact.deleteMany(filter);
+        const before = parseDate(req.query.before);
+        if (!before) return res.status(400).json({ message: 'A valid date is required' });
+
+        const result = await Contact.deleteMany({ createdAt: { $lt: before } });
         res.json({ message: `${result.deletedCount} message(s) deleted` });
     } catch (error) {
         res.status(500).json({ message: 'Server Error' });

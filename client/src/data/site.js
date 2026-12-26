@@ -49,23 +49,43 @@ export const CLIENTS = [
 ];
 
 // Logos are in public/partners, with the same two-file naming as the client logos.
-export const PARTNERS = [
-    { name: 'Dell', logo: 'dell' },
-    { name: 'HP', logo: 'hp' },
-    { name: 'Hewlett Packard Enterprise', logo: 'hpe' },
-    { name: 'Lenovo', logo: 'lenovo' },
-    { name: 'Cisco', logo: 'cisco' },
-    { name: 'Fortinet', logo: 'fortinet' },
-    { name: 'Palo Alto Networks', logo: 'palo-alto' },
-    { name: 'Barracuda', logo: 'barracuda' },
-    { name: 'Rittal', logo: 'rittal' },
-    { name: 'APC', logo: 'apc' },
-    { name: 'Eaton', logo: 'eaton' },
-    { name: 'Ricoh', logo: 'ricoh' },
-    { name: 'Hikvision', logo: 'hikvision' },
-    { name: 'Motorola', logo: 'motorola' },
-    { name: 'Mitel', logo: 'mitel' },
-    { name: 'Adobe', logo: 'adobe' },
+export const PARTNER_GROUPS = [
+    {
+        use: 'Computers and servers',
+        partners: [
+            { name: 'Dell', logo: 'dell' },
+            { name: 'HP', logo: 'hp' },
+            { name: 'Hewlett Packard Enterprise', logo: 'hpe' },
+            { name: 'Lenovo', logo: 'lenovo' },
+        ],
+    },
+    {
+        use: 'Networks and security',
+        partners: [
+            { name: 'Cisco', logo: 'cisco' },
+            { name: 'Fortinet', logo: 'fortinet' },
+            { name: 'Palo Alto Networks', logo: 'palo-alto' },
+            { name: 'Barracuda', logo: 'barracuda' },
+        ],
+    },
+    {
+        use: 'Racks, power and printing',
+        partners: [
+            { name: 'Rittal', logo: 'rittal' },
+            { name: 'APC', logo: 'apc' },
+            { name: 'Eaton', logo: 'eaton' },
+            { name: 'Ricoh', logo: 'ricoh' },
+        ],
+    },
+    {
+        use: 'Cameras, communications and software',
+        partners: [
+            { name: 'Hikvision', logo: 'hikvision' },
+            { name: 'Motorola', logo: 'motorola' },
+            { name: 'Mitel', logo: 'mitel' },
+            { name: 'Adobe', logo: 'adobe' },
+        ],
+    },
 ];
 
 // `title` is the value stored with each enquiry, so keep it stable.

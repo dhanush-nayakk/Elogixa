@@ -1,10 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Field from './Field';
 import { CONTACT, SERVICES, isReadyMadeRequest } from '../data/site';
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '';
 const EMPTY_FORM = { name: '', email: '', country: '', service: '', message: '' };
+
+const SentMessage = ({ email, service, emailSent, onReset }) => {
+    const headingRef = useRef(null);
+
+    // The form this replaces held the focus.
+    useEffect(() => headingRef.current.focus(), []);
+
+    return (
+        <div>
+            <h3 ref={headingRef} tabIndex={-1} className="display text-3xl sm:text-4xl scroll-mt-28 outline-none">Message sent</h3>
+            <p className="mt-5 text-lg leading-relaxed">
+                We’ll reply to <strong className="font-semibold break-words">{email}</strong>{service !== 'Other' && <> about {service}</>}.
+            </p>
+            {!emailSent && <p className="mt-3 text-lg leading-relaxed">Your message is saved, but our email alert didn’t go out, so a reply may take longer.</p>}
+            <p className="mt-3 text-lg leading-relaxed">If it’s urgent, call <a href={CONTACT.phoneHref} className="site-link font-semibold whitespace-nowrap">{CONTACT.phone}</a>.</p>
+            <button type="button" onClick={onReset} className="btn-outline mt-8">Send another message</button>
+        </div>
+    );
+};
 
 const ContactForm = () => {
     const { key: locationKey } = useLocation();
@@ -21,13 +40,15 @@ const ContactForm = () => {
 
     const [formData, setFormData] = useState(() => applyLink(EMPTY_FORM));
     const [appliedKey, setAppliedKey] = useState(locationKey);
-    const [status, setStatus] = useState(null);
+    const [error, setError] = useState('');
+    const [sent, setSent] = useState(null); // what was sent, while its confirmation is showing
     const [loading, setLoading] = useState(false);
 
     // Every service link is a new navigation, even to the same address.
     if (locationKey !== appliedKey) {
         setAppliedKey(locationKey);
         setFormData(applyLink(formData));
+        setSent(null);
     }
 
     const handleChange = ({ target }) => {
@@ -37,7 +58,7 @@ const ContactForm = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        setStatus(null);
+        setError('');
         try {
             const response = await fetch(`${API_BASE_URL}/api/contact`, {
                 method: 'POST',
@@ -45,15 +66,19 @@ const ContactForm = () => {
                 body: JSON.stringify(formData),
             });
 
+            if (response.status === 429) {
+                setError(`Too many messages have come from your network. Try again in an hour, or call ${CONTACT.phone}.`);
+                return;
+            }
             if (!response.ok) {
                 throw new Error('Failed to submit contact form');
             }
 
             const data = await response.json();
-            setStatus(data.emailSent ? 'success' : 'warning');
+            setSent({ email: formData.email, service: formData.service, emailSent: data.emailSent });
             setFormData(EMPTY_FORM);
         } catch {
-            setStatus('error');
+            setError(`Your message wasn’t sent. Try again, or call ${CONTACT.phone}.`);
         } finally {
             setLoading(false);
         }
@@ -67,6 +92,8 @@ const ContactForm = () => {
         onChange: handleChange,
         className: 'site-field',
     });
+
+    if (sent) return <SentMessage {...sent} onReset={() => setSent(null)} />;
 
     return (
         <form className="space-y-5" onSubmit={handleSubmit}>
@@ -99,9 +126,7 @@ const ContactForm = () => {
             </button>
 
             <div role="status">
-                {status === 'success' && <p className="p-4 bg-success text-success-text">Message sent. We’ll reply to the email address you gave.</p>}
-                {status === 'warning' && <p className="p-4 bg-warning text-warning-text">Message saved, but our email alert didn’t go out. If it’s urgent, call {CONTACT.phone}.</p>}
-                {status === 'error' && <p className="site-error">Your message wasn’t sent. Try again, or call {CONTACT.phone}.</p>}
+                {error && <p className="site-error">{error}</p>}
             </div>
         </form>
     );
