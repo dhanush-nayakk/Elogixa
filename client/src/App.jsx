@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
 // Common Components
@@ -14,16 +14,38 @@ import JobBoard from './pages/JobBoard';
 import Services from './pages/Services';
 import Login from './pages/Login';
 import AdminDashboard from './pages/AdminDashboard';
+import NotFound from './pages/NotFound';
+
+const PAGE_TITLES = {
+  '/': 'Elogixa | Managed IT, infrastructure and repairs',
+  '/services': 'Our services | Elogixa',
+  '/jobs': 'Careers | Elogixa',
+  '/admin/login': 'Admin log in | Elogixa',
+  '/admin/dashboard': 'Admin | Elogixa',
+};
 
 
 const AppLayout = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const isAdminRoute = pathname === '/admin/login' || pathname.startsWith('/admin/dashboard');
+
+  useEffect(() => {
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash, key]);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[pathname.replace(/(.)\/$/, '$1')] || 'Page not found | Elogixa';
+  }, [pathname]);
 
   return (
     <div className="min-h-screen bg-background text-primary">
       
-        <Toaster position="top-right" />
+        <Toaster position="top-right" toastOptions={{ style: { background: 'var(--surface)', color: 'var(--primary)', border: '1px solid var(--line)' } }} />
+        {!isAdminRoute && <a href="#main" className="skip-link">Skip to content</a>}
         {!isAdminRoute && <Navbar />}
 
         <Routes>
@@ -43,8 +65,8 @@ const AppLayout = () => {
             }
           />
 
-          {/* Redirect Unknown Routes */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Unknown Routes */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
 
         {!isAdminRoute && <Footer />}

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CircleUserRound, LogOut, Menu, Phone, UserRound, X } from 'lucide-react';
-// eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link, NavLink } from 'react-router-dom';
+import { CircleUserRound, LogOut, Menu, Phone, X } from 'lucide-react';
 import AuthModal from './AuthModal';
+import Logo from './Logo';
+import ThemeToggle from './ThemeToggle';
+import { CONTACT } from '../data/site';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -15,7 +16,7 @@ const Navbar = () => {
     });
 
     const handleNavClick = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo(0, 0);
         setIsOpen(false);
     };
 
@@ -30,35 +31,43 @@ const Navbar = () => {
         setAuthUser(null);
         setIsProfileOpen(false);
         setIsOpen(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo(0, 0);
     };
 
-    
+    const renderNavLinks = (className) => (
+        <>
+            <NavLink to="/" end onClick={handleNavClick} className={className}>Home</NavLink>
+            <NavLink to="/services" onClick={handleNavClick} className={className}>Our services</NavLink>
+            <NavLink to="/jobs" onClick={handleNavClick} className={className}>Careers</NavLink>
+            <Link to="/#contact" onClick={() => setIsOpen(false)} className={className}>Contact us</Link>
+        </>
+    );
 
     const renderProfileButton = () => (
         <div className="relative">
             <button
                 type="button"
+                aria-expanded={isProfileOpen}
                 onClick={() => setIsProfileOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-full border border-[#e7e0c6] bg-white px-3 py-2 text-slate-700 hover:bg-amber-50 transition-colors"
+                className="flex items-center gap-2 px-3 py-2 font-medium hover:bg-subtle transition-colors cursor-pointer"
             >
-                <CircleUserRound size={18} className="text-accent" />
-                <span className="hidden sm:inline text-sm font-medium">{authUser?.username || 'Profile'}</span>
+                <CircleUserRound size={18} aria-hidden="true" />
+                {authUser?.username || 'Profile'}
             </button>
 
             {isProfileOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#ece7d8] bg-white shadow-xl p-2">
-                    <div className="px-3 py-2 border-b border-[#f0eadc]">
-                        <p className="text-sm font-semibold text-slate-800">{authUser?.username}</p>
-                        <p className="text-xs text-slate-500 break-all">{authUser?.email}</p>
+                <div className="absolute right-0 mt-2 w-60 border border-primary bg-surface p-2">
+                    <div className="px-3 py-2">
+                        <p className="font-semibold">{authUser?.username}</p>
+                        <p className="text-sm break-all">{authUser?.email}</p>
                     </div>
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-3 py-2 mt-2 rounded-xl text-sm text-red-600 hover:bg-red-50 transition-colors"
+                        className="w-full flex items-center gap-2 px-3 py-2 text-danger hover:bg-subtle transition-colors cursor-pointer"
                     >
-                        <LogOut size={16} />
-                        Logout
+                        <LogOut size={16} aria-hidden="true" />
+                        Log out
                     </button>
                 </div>
             )}
@@ -67,137 +76,68 @@ const Navbar = () => {
 
     return (
         <>
-            <nav className="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-[#ece7d8] transition-colors duration-300">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between h-16 items-center">
-                        <Link to="/" onClick={handleNavClick} className="flex items-center">
-                            <img src="/elogixa-logo.png" alt="Elogixa" className="h-10 sm:h-11 w-auto object-contain" />
-                        </Link>
+            <header className="fixed top-0 w-full z-50 bg-background text-primary border-b border-line">
+                <div className="site-width flex justify-between h-16 items-center">
+                    <Link to="/" onClick={handleNavClick}>
+                        <Logo alt="Elogixa home" className="h-11 w-auto object-contain" />
+                    </Link>
 
-                        <div className="hidden md:flex items-center space-x-6">
-                            <Link to="/" onClick={handleNavClick}className="text-sm font-medium text-slate-700 hover:text-accent transition-colors">Home</Link>
-                            <Link to="/jobs" onClick={handleNavClick} className="text-sm font-medium text-slate-700 hover:text-accent transition-colors">Careers</Link>
-                            <Link to="/services" onClick={handleNavClick} className="text-sm font-medium text-slate-700 hover:text-accent transition-colors">Our Services</Link>
-                            <Link
-                                to="/#contact"
-                                onClick={() => {
-                                    setIsOpen(false);
-                                    setTimeout(() => {
-                                        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                                    }, 50);
-                                }}
-                                className="text-sm font-medium text-slate-700 hover:text-accent transition-colors"
-                            >
-                                Contact Us
-                            </Link>
-
-                            {authUser ? (
-                                renderProfileButton()
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={() => setIsAuthOpen(true)}
-                                    className="btn-outline px-4 py-2"
-                                >
-                                    Register
-                                </button>
-                            )}
-
-                            <a href="tel:+918123175247" className="flex items-center gap-2 text-sm font-medium text-white bg-accent px-4 py-2 rounded-full hover:bg-accent-hover transition-all shrink-0">
-                                <Phone size={14} /> +91 8123 175 247
-                            </a>
-                        </div>
-
-                        <div className="md:hidden flex items-center gap-3">
-                            {authUser ? (
-                                <button
-                                    type="button"
-                                    onClick={() => setIsProfileOpen((prev) => !prev)}
-                                    className="text-accent"
-                                    aria-label="Open profile menu"
-                                >
-                                    <UserRound size={21} />
-                                </button>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={() => setIsAuthOpen(true)}
-                                    className="text-sm font-medium text-accent"
-                                >
-                                    Register
-                                </button>
-                            )}
-
-                            <a href="tel:+918123175247" className="text-accent">
-                                <Phone size={20} />
-                            </a>
-                            <button onClick={() => setIsOpen(!isOpen)} className="text-slate-700 hover:text-accent" aria-label="Toggle navigation menu">
-                                {isOpen ? <X size={24} /> : <Menu size={24} />}
+                    <nav aria-label="Main" className="hidden lg:flex items-center gap-7">
+                        {renderNavLinks('nav-link')}
+                        {authUser ? renderProfileButton() : (
+                            <button type="button" onClick={() => setIsAuthOpen(true)} className="nav-link cursor-pointer">
+                                Log in
                             </button>
-                        </div>
+                        )}
+                        <ThemeToggle className="p-2 -mx-2 hover:bg-subtle transition-colors" />
+                        <a href={CONTACT.phoneHref} className="btn-primary flex items-center gap-2 px-4">
+                            <Phone size={16} aria-hidden="true" /> {CONTACT.phone}
+                        </a>
+                    </nav>
+
+                    <div className="lg:hidden flex items-center gap-1">
+                        <ThemeToggle className="p-3" />
+                        <a href={CONTACT.phoneHref} className="p-3" aria-label={`Call ${CONTACT.phone}`}>
+                            <Phone size={20} aria-hidden="true" />
+                        </a>
+                        <button
+                            type="button"
+                            onClick={() => setIsOpen(!isOpen)}
+                            className="p-3 -mr-3 cursor-pointer"
+                            aria-expanded={isOpen}
+                            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                        >
+                            {isOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+                        </button>
                     </div>
                 </div>
 
-                <AnimatePresence>
-                    {isOpen && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="md:hidden bg-white border-b border-[#ece7d8] overflow-hidden"
-                        >
-                            <div className="px-4 pt-2 pb-4 space-y-2">
-                                <Link  onClick={()=>{scrollTo(0,0);setIsOpen(false)}} to='/' className="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-accent hover:bg-amber-50">Home</Link>
-                                <Link  onClick={()=>{scrollTo(0,0);setIsOpen(false)}} to='/jobs' className="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-accent hover:bg-amber-50">Careers</Link>
-                                <Link  onClick={()=>{scrollTo(0,0);setIsOpen(false)}} to='/services' className="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-accent hover:bg-amber-50">Our Services</Link>
-                                <Link
-                                    to="/#contact"
-                                    onClick={() => {
-                                        setIsOpen(false);
-                                        setTimeout(() => {
-                                            document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                                        }, 50);
-                                    }}
-                                    className="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:text-accent hover:bg-amber-50"
-                                >
-                                    Contact Us
-                                </Link>
-
-                                {authUser ? (
-                                    <>
-                                        <div className="px-3 py-2 rounded-md bg-[#f7f5ec]">
-                                            <p className="text-sm font-semibold text-slate-800">{authUser.username}</p>
-                                            <p className="text-xs text-slate-500 break-all">{authUser.email}</p>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={handleLogout}
-                                            className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-red-50"
-                                        >
-                                            <LogOut size={16} /> Logout
-                                        </button>
-                                    </>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setIsOpen(false);
-                                            setIsAuthOpen(true);
-                                        }}
-                                        className="w-full px-3 py-2 rounded-md text-base font-medium text-accent border border-accent hover:bg-amber-50"
-                                    >
-                                        Register
-                                    </button>
-                                )}
-
-                                <a href="tel:+918123175247" onClick={() => setIsOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-md text-base font-medium text-white bg-accent hover:bg-accent-hover">
-                                    <Phone size={16} /> +91 8123 175 247
-                                </a>
+                {isOpen && (
+                    <nav aria-label="Main" className="mobile-menu lg:hidden site-width pt-2 pb-6 border-b border-primary">
+                        {renderNavLinks('nav-link nav-link-mobile')}
+                        {authUser ? (
+                            <div className="mt-4">
+                                <p className="font-semibold">{authUser.username}</p>
+                                <p className="text-sm break-all">{authUser.email}</p>
+                                <button type="button" onClick={handleLogout} className="flex items-center gap-2 py-3 text-danger cursor-pointer">
+                                    <LogOut size={16} aria-hidden="true" /> Log out
+                                </button>
                             </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </nav>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setIsOpen(false);
+                                    setIsAuthOpen(true);
+                                }}
+                                className="btn-outline w-full mt-4"
+                            >
+                                Log in
+                            </button>
+                        )}
+                    </nav>
+                )}
+            </header>
 
             <AuthModal
                 isOpen={isAuthOpen}

@@ -1,36 +1,100 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-band-build: var(--band-build);
+  --color-danger: var(--danger);
+  --color-error: var(--error);
+  --color-error-text: var(--error-text);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
 }
 
 :root {
-  --primary: #424242;
+  color-scheme: light;
+  --primary: #424242; /* text and strong rules */
+  --panel: #424242; /* charcoal areas that carry white text */
   --secondary: #667085;
   --accent: #f5b61b;
   --accent-hover: #df9f10;
-  --background: #fffdf7;
-  --surface: #ffffff;
+  --green: #44b649;
+  --band-build: var(--accent); /* full-width colour areas */
+  --band-repair: var(--green);
+  --background: #ffffff;
+  --surface: #ffffff; /* forms, dialogs and menus */
+  --subtle: #f1f1ef;
+  --line: #d9d9d6;
+  --field-line: #767676;
+  --danger: #a3271b;
+  --error: #fde8e6;
+  --error-text: #8f1d14;
+  --success: #e3f4e4;
+  --success-text: #1d5a20;
+  --warning: #fdf0cc;
+  --warning-text: #5c4300;
+  --status-review: #2f6fd0;
+  --status-rejected: #c0392b;
+  --status-accepted: #1d7a24;
+  --chat-reply: var(--accent);
+  --backdrop: rgb(43 43 43 / 0.7);
+}
+
+/* Large colour areas are toned down so they don't glare; small accents keep their full strength. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #ecece9;
+  --panel: #454545;
+  --secondary: #a3abba;
+  --band-build: #d49b17;
+  --band-repair: #3d9f42;
+  --background: #1f1f1f;
+  --surface: #2a2a2a;
+  --subtle: #333333;
+  --line: #565656;
+  --backdrop: rgb(0 0 0 / 0.72);
+  --field-line: #8f8f8f;
+  --danger: #ff9d90;
+  --error: #4d211c;
+  --error-text: #ffc9c1;
+  --success: #1f3f22;
+  --success-text: #bfeac1;
+  --warning: #4a3a0f;
+  --warning-text: #fbe1a0;
+  --status-review: #75a7f5;
+  --status-rejected: #f0705f;
+  --status-accepted: #35a03d;
+  --chat-reply: #6b5110;
 }
 
 @layer base {
   html {
     width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     width: 100%;
     min-height: 100vh;
     margin: 0;
-    overflow-x: hidden;
+    overflow-x: clip;
     @apply bg-background text-primary font-sans antialiased;
+  }
+
+  /* Embeds are light pages; without this, browsers paint them on a white block in dark mode. */
+  iframe {
+    color-scheme: light;
   }
 
   #root {
@@ -41,18 +105,502 @@
 
 @layer components {
   .btn-primary {
-    @apply px-6 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors font-medium cursor-pointer;
+    @apply px-6 py-2.5 bg-accent text-[#2b2b2b] rounded-xs hover:bg-accent-hover transition-colors font-semibold cursor-pointer;
   }
 
   .btn-outline {
-    @apply px-6 py-2 border border-accent text-accent rounded-lg hover:bg-amber-50 transition-colors font-medium cursor-pointer;
+    @apply px-6 py-2.5 border border-primary text-primary rounded-xs hover:bg-subtle transition-colors font-semibold cursor-pointer;
   }
 
-  .card {
-    @apply bg-surface p-6 rounded-xl shadow-sm border border-[#ece7d8];
+  .btn-outline-light {
+    @apply px-6 py-2.5 border border-white text-white rounded-xs hover:bg-white/10 transition-colors font-semibold cursor-pointer;
   }
 
-  .input-field {
-    @apply w-full px-4 py-2 rounded-lg border border-[#d8d4c8] focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all bg-white;
+  .btn-danger {
+    @apply px-6 py-2.5 bg-[#a3271b] text-white rounded-xs hover:bg-[#86190f] transition-colors font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .site-width {
+    @apply w-full max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-10;
+  }
+
+  .display {
+    font-stretch: 118%;
+    font-weight: 750;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .site-link {
+    @apply underline decoration-2 underline-offset-4 hover:decoration-4;
+  }
+
+  .site-link-quiet {
+    @apply hover:underline decoration-2 underline-offset-4;
+  }
+
+  .service-option {
+    @apply relative isolate w-full text-left px-4 py-3 text-xl sm:text-2xl font-semibold leading-snug cursor-pointer;
+  }
+
+  /* Sweeps in from the left when its service is picked. */
+  .service-option-bar {
+    @apply absolute inset-0 -z-10 origin-left scale-x-0 transition-transform duration-300 ease-out;
+  }
+
+  .service-option[aria-pressed='true'] .service-option-bar {
+    @apply scale-x-100;
+  }
+
+  .request-link {
+    @apply inline-block px-3.5 py-2 border border-current rounded-xs font-medium transition-colors duration-200;
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 14%, transparent);
+    }
+  }
+
+  .title-word {
+    /* Room for descenders inside the mask, without changing line height. */
+    @apply inline-block overflow-clip align-bottom pb-[0.18em] -mb-[0.18em];
+
+    > span {
+      @apply inline-block;
+    }
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-5 focus:py-3 focus:bg-surface focus:text-primary focus:font-semibold;
+  }
+
+  .nav-link {
+    @apply relative font-medium py-2;
+
+    &::after {
+      content: '';
+      @apply absolute inset-x-0 bottom-0 h-[3px] bg-line origin-left scale-x-0 transition-transform duration-200 ease-out;
+    }
+
+    &:hover::after {
+      @apply scale-x-100;
+    }
+
+    &[aria-current='page']::after {
+      @apply bg-accent scale-x-100;
+    }
+  }
+
+  .nav-link-mobile {
+    @apply block w-fit text-xl;
+  }
+
+  .site-field {
+    @apply w-full min-h-[3.125rem] px-3.5 py-3 bg-surface border border-field-line rounded-xs;
+  }
+
+  .site-file {
+    @apply py-2 file:mr-4 file:px-4 file:py-1.5 file:border-0 file:bg-line file:font-semibold file:cursor-pointer;
+  }
+
+  .site-error {
+    @apply p-4 bg-error text-error-text;
+  }
+
+  .site-dialog {
+    @apply m-auto w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto bg-surface text-primary;
+
+    &::backdrop {
+      background: var(--backdrop);
+    }
+  }
+
+  /* Stays in view while a tall form scrolls behind it. */
+  .dialog-actions {
+    @apply sticky bottom-0 z-10 flex flex-wrap gap-3 bg-surface py-4 -mb-4;
+
+    .site-error {
+      @apply w-full;
+    }
+  }
+
+  .job-row {
+    @apply grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-x-16 gap-y-6 border-t-2 border-primary pt-7 pb-14;
+  }
+
+  /* One colour per service group, matching the hero triangles. */
+  .tone-run {
+    @apply bg-panel text-white;
+  }
+
+  .tone-build {
+    @apply bg-band-build text-[#262626];
+  }
+
+  .tone-repair {
+    background: var(--band-repair);
+    color: #1c1c1c;
+  }
+
+  .client-logo {
+    @apply block w-auto h-auto max-w-[min(100%,10.5rem)] max-h-16;
+  }
+
+  /* A still grid by default; it becomes a moving strip where motion is welcome. */
+  .client-strip {
+    @apply mt-12 overflow-hidden;
+  }
+
+  .client-set {
+    @apply w-full max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-2 lg:grid-cols-4 gap-x-8 sm:gap-x-16 gap-y-12 items-center;
+
+    &[aria-hidden] {
+      display: none;
+    }
+  }
+
+  .client-pause {
+    @apply hidden p-3 -mr-3 cursor-pointer hover:bg-subtle transition-colors;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .client-strip {
+      @apply flex;
+    }
+
+    .client-set,
+    .client-set[aria-hidden] {
+      @apply flex shrink-0 w-auto min-w-full max-w-none justify-around gap-x-16 sm:gap-x-24 px-8 sm:px-12;
+      animation: client-scroll 40s linear infinite;
+    }
+
+    .client-set li {
+      @apply shrink-0;
+    }
+
+    .client-strip:is(:hover, .is-paused) .client-set {
+      animation-play-state: paused;
+    }
+
+    .client-pause {
+      display: block;
+    }
+  }
+
+  .office-option {
+    @apply pb-1.5 border-b-[3px] border-transparent font-medium cursor-pointer transition-colors hover:border-white/40;
+
+    &[aria-pressed='true'] {
+      @apply border-accent font-semibold;
+    }
+  }
+
+  .admin-field {
+    @apply w-full h-11 px-3 bg-surface border border-field-line rounded-xs;
+  }
+
+  .admin-icon {
+    @apply p-2 cursor-pointer hover:bg-subtle disabled:opacity-60;
+  }
+
+  .admin-tab {
+    @apply flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 font-semibold whitespace-nowrap text-left cursor-pointer hover:bg-white/10;
+
+    &[aria-current='page'] {
+      @apply bg-accent text-[#2b2b2b];
+    }
+  }
+
+  .admin-table {
+    @apply w-full text-left text-[0.9375rem];
+
+    th {
+      @apply py-3 pr-6 font-medium border-b-2 border-primary;
+    }
+
+    td {
+      @apply py-4 pr-6 align-top border-b border-line;
+    }
+  }
+
+  .admin-row {
+    @apply grid gap-x-8 gap-y-4 py-6 border-t border-line;
+  }
+
+  /* The slant only trims the top right corner, clear of Google's card, controls and credits. */
+  .office-map {
+    @media (width >= 64rem) {
+      clip-path: polygon(0 0, 86% 0, 100% 100%, 0 100%);
+    }
+  }
+
+  .about-photo {
+    @media (width >= 64rem) {
+      clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+    }
+  }
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Their text matches their own fill, so currentColor could vanish against the page. */
+:is(.btn-primary, .btn-danger, .service-option):focus-visible {
+  outline-color: var(--primary);
+}
+
+.bg-panel .btn-primary:focus-visible {
+  outline-color: #fff;
+}
+
+.admin-tab:focus-visible {
+  outline-offset: -5px;
+}
+
+[data-theme='dark'] .office-map iframe {
+  filter: brightness(0.72);
+}
+
+.hero-link {
+  cursor: pointer;
+  outline: none;
+}
+
+.hero-label {
+  font-size: 46px;
+  font-weight: 750;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+}
+
+.hero-band-run {
+  fill: var(--panel);
+}
+
+.hero-band-build {
+  fill: var(--accent);
+}
+
+.hero-band-repair {
+  fill: var(--green);
+}
+
+.hero-label-run {
+  fill: #fff;
+}
+
+.hero-label-build,
+.hero-label-repair {
+  fill: #1c1c1c;
+}
+
+.hero-focus {
+  fill: none;
+}
+
+.hero-link:hover .hero-label {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 6px;
+}
+
+.hero-link:focus-visible .hero-focus {
+  stroke: var(--primary);
+  stroke-width: 7;
+}
+
+/* Signals are hidden at rest. The scenes play briefly after load, then again on hover or focus. */
+.scene-signal {
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 15;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* The logo mark assembles once on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-piece {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: assemble 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .hero-piece-run {
+    --from: translate(30%, -35%) rotate(50deg);
+  }
+
+  .hero-piece-build {
+    --from: translate(-70%, 10%) rotate(-70deg);
+    animation-delay: 120ms;
+  }
+
+  .hero-piece-repair {
+    --from: translate(35%, 40%) rotate(-45deg);
+    animation-delay: 240ms;
+  }
+
+  .title-word > span {
+    animation: word-rise 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .page-intro {
+    animation: appear 500ms ease-out 450ms both;
+  }
+
+  .wipe:not(.is-shown) {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+
+  .wipe.is-shown {
+    animation: wipe 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .hero-link {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .hero-link:hover {
+    transform: scale(1.035);
+  }
+
+  :is(.btn-primary, .btn-outline, .btn-outline-light, .btn-danger, .request-link):active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .site-dialog[open] {
+    animation: dialog-in 220ms ease-out;
+
+    &::backdrop {
+      animation: appear 220ms ease-out;
+    }
+  }
+
+  .mobile-menu {
+    animation: menu-down 240ms ease-out;
+  }
+
+  .scene-blink {
+    animation: blink 1.4s steps(2, jump-none) 3;
+  }
+
+  .scene-signal {
+    animation: signal 1.6s linear 3;
+  }
+
+  .hero-link:is(:hover, :focus-visible) .scene-blink {
+    animation: blink-again 1.4s steps(2, jump-none) infinite;
+  }
+
+  .hero-link:is(:hover, :focus-visible) .scene-signal {
+    animation: signal-again 1.6s linear infinite;
+  }
+
+  .service-detail-photo {
+    animation: uncover 350ms ease-out;
+  }
+}
+
+@keyframes assemble {
+  from {
+    opacity: 0;
+    transform: var(--from);
+  }
+}
+
+@keyframes uncover {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+
+  to {
+    clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%);
+  }
+}
+
+/* Hold the page still behind an open dialog. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes blink-again {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes signal {
+  from {
+    stroke-dashoffset: 15;
+  }
+
+  to {
+    stroke-dashoffset: -101;
+  }
+}
+
+@keyframes signal-again {
+  from {
+    stroke-dashoffset: 15;
+  }
+
+  to {
+    stroke-dashoffset: -101;
+  }
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+
+  to {
+    clip-path: polygon(0 0, 100% 0, 125% 100%, 0 100%);
+  }
+}
+
+@keyframes client-scroll {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes menu-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
   }
 }

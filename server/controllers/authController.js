@@ -45,11 +45,12 @@ const register = async (req, res) => {
             if (userExists.role === 'admin') {
                 return res.status(400).json({ message: 'Admin account or pending request already exists.' });
             }
+            // Only the account's owner may turn it into an admin request, and it never changes the password.
+            if (!password || !(await userExists.matchPassword(password))) {
+                return res.status(400).json({ message: 'This email already has an account. Enter its current password to request admin access.' });
+            }
             userExists.role = 'admin';
             userExists.isApproved = false;
-            if (password) {
-                userExists.password = password;
-            }
             await userExists.save();
             return res.status(200).json({ message: 'Admin access request submitted for existing user account.' });
         }
