@@ -1,8 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { styleChat } from '../chatStyles';
 
 const DIALOGFLOW_SCRIPT_ID = 'dialogflow-messenger-script';
 
+// Offered under the greeting. The ones without a link are sent as the visitor's message.
+const SUGGESTIONS = [
+    { text: 'Current job openings' },
+    { text: 'Contact the team' },
+    { text: 'Our services', link: '/services' },
+];
+
 const Chatbot = () => {
+    const ref = useRef(null);
+
     useEffect(() => {
         if (!document.getElementById(DIALOGFLOW_SCRIPT_ID)) {
             const script = document.createElement('script');
@@ -13,44 +23,29 @@ const Chatbot = () => {
         }
     }, []);
 
+    useEffect(() => styleChat(ref.current), []);
+
+    useEffect(() => {
+        const handleResponse = ({ detail }) => {
+            if (detail?.response?.queryResult?.action !== 'input.welcome') return;
+            // Wait for the widget to add the greeting, so the suggestions land below it.
+            setTimeout(() => ref.current?.renderCustomCard?.([{ type: 'chips', options: SUGGESTIONS }]), 300);
+        };
+        window.addEventListener('df-response-received', handleResponse);
+        return () => window.removeEventListener('df-response-received', handleResponse);
+    }, []);
+
     return (
-        <>
-            <style>
-                {`
-                    df-messenger {
-                        --df-messenger-button-titlebar-color: #f5b61b;
-                        --df-messenger-chat-background-color: var(--surface);
-                        --df-messenger-font-color: var(--primary);
-                        --df-messenger-send-icon: #f5b61b;
-                        --df-messenger-user-message: var(--chat-reply);
-                        --df-messenger-bot-message: var(--subtle);
-                        --df-messenger-input-box-color: var(--surface);
-                        --df-messenger-input-font-color: var(--primary);
-                        --df-messenger-input-placeholder-font-color: var(--field-line);
-                        position: fixed;
-                        z-index: 50;
-                        right: 1.5rem;
-                        bottom: 1.5rem;
-                    }
-
-                    @media (max-width: 640px) {
-                        df-messenger {
-                            right: 1rem;
-                            bottom: 1rem;
-                        }
-                    }
-                `}
-            </style>
-
-            <df-messenger
-                data-lenis-prevent="" // the chat scrolls itself, not the page behind it
-                intent="WELCOME"
-                wait-open="" // greet when the chat is opened, not in a popup over the page
-                chat-title="Elogixa"
-                agent-id="81a93501-7817-4cf8-a875-1cc90bf221ad"
-                language-code="en"
-            />
-        </>
+        <df-messenger
+            ref={ref}
+            data-lenis-prevent="" // the chat scrolls itself, not the page behind it
+            intent="WELCOME"
+            wait-open="" // greet when the chat is opened, not in a popup over the page
+            chat-title="Ask Elogixa"
+            chat-icon="/chat-icon.svg"
+            agent-id="81a93501-7817-4cf8-a875-1cc90bf221ad"
+            language-code="en"
+        />
     );
 };
 

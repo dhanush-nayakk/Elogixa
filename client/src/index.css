@@ -39,7 +39,6 @@
   --status-review: #2f6fd0;
   --status-rejected: #c0392b;
   --status-accepted: #1d7a24;
-  --chat-reply: var(--accent);
   --backdrop: rgb(43 43 43 / 0.7);
 }
 
@@ -63,7 +62,6 @@
   --status-review: #75a7f5;
   --status-rejected: #f0705f;
   --status-accepted: #35a03d;
-  --chat-reply: #6b5110;
 }
 
 @layer base {
@@ -384,6 +382,38 @@
 
 [data-theme='dark'] .office-map iframe {
   filter: brightness(0.72);
+}
+
+/* Colours and position of Google's chat widget. The rest of its look is in chatStyles.js. */
+df-messenger {
+  --df-messenger-button-titlebar-color: var(--panel);
+  --df-messenger-button-titlebar-font-color: #fff;
+  --df-messenger-chat-background-color: var(--surface);
+  --df-messenger-font-color: var(--primary);
+  --df-messenger-send-icon: var(--accent);
+  --df-messenger-user-message: var(--panel);
+  --df-messenger-bot-message: var(--subtle);
+  --df-messenger-input-box-color: var(--surface);
+  --df-messenger-input-font-color: var(--primary);
+  --df-messenger-input-placeholder-font-color: var(--field-line);
+  --df-messenger-focus-color: var(--primary);
+  --df-messenger-focus-color-contrast: #fff;
+  position: fixed;
+  z-index: 50;
+  right: 1.5rem;
+  bottom: 1.5rem;
+}
+
+@media (width <= 640px) {
+  df-messenger {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+/* The open chat covers this corner. */
+body:has(df-messenger[expand]) .scroll-top {
+  visibility: hidden;
 }
 
 .hero-mark {
