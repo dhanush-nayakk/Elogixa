@@ -355,6 +355,38 @@
     }
   }
 
+  /* Stays in view if the form is taller than the screen. */
+  .login-aside {
+    @apply hidden lg:flex flex-col sticky top-0 h-screen overflow-hidden px-16 xl:px-24 py-10;
+    --login-ink: var(--primary);
+    --login-line: rgb(66 66 66 / 0.2);
+    color: var(--login-ink);
+    background: linear-gradient(to bottom, #f6f6f4, #e4e4e0);
+  }
+
+  [data-theme='dark'] .login-aside {
+    --login-ink: #fff;
+    --login-line: rgb(255 255 255 / 0.16);
+    background: linear-gradient(to bottom, #4a4a4a, #2b2b2b);
+  }
+
+  .login-outline {
+    fill: none;
+    stroke: var(--login-line);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Underlined fields: the line thickens and the field fills in when it is in use. */
+  .login-form .site-field {
+    @apply bg-transparent border-0 border-b rounded-none transition-[background-color,box-shadow];
+
+    &:focus {
+      @apply bg-subtle border-primary;
+      box-shadow: inset 0 -1px var(--primary);
+    }
+  }
+
   .about-photo {
     @media (width >= 64rem) {
       clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
@@ -370,6 +402,11 @@
 /* Their text matches their own fill, so currentColor could vanish against the page. */
 :is(.btn-primary, .btn-danger, .service-option):focus-visible {
   outline-color: var(--primary);
+}
+
+/* These show focus with their fill and a heavier line instead. */
+.login-form .site-field:focus-visible {
+  outline: 2px solid transparent;
 }
 
 .bg-panel .btn-primary:focus-visible {

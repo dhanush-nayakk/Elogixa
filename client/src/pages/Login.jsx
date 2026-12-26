@@ -5,10 +5,14 @@ import toast from 'react-hot-toast';
 import Field from '../components/Field';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
-import LogoMark from '../components/LogoMark';
 import PasswordField from '../components/PasswordField';
+import LogoMark from '../components/LogoMark';
+import { CONTACT } from '../data/site';
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '';
+
+// Outlines of the logo's top triangle, each one larger than the last.
+const OUTLINES = [1, 1.45, 1.9, 2.35, 2.8, 3.25];
 
 const Login = () => {
     const [isRegister, setIsRegister] = useState(false);
@@ -63,19 +67,40 @@ const Login = () => {
     const busyLabel = isRegister ? 'Sending request…' : 'Logging in…';
 
     return (
-        <main className="min-h-screen grid lg:grid-cols-2 bg-background">
-            <div className="flex flex-col px-4 sm:px-10 lg:px-16 py-8">
-                <div className="flex items-center justify-between">
-                    <Link to="/"><Logo alt="Elogixa home" className="h-14 w-auto" /></Link>
+        <main className="min-h-screen grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] bg-background">
+            <aside className="login-aside">
+                <svg viewBox="0 0 800 800" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 w-full h-full" aria-hidden="true">
+                    {OUTLINES.map((scale) => (
+                        <polygon
+                            key={scale}
+                            className="login-outline"
+                            points="-93,-165 222,-20 -58,185"
+                            transform={`translate(${650 - scale * 60} ${230 + scale * 60}) scale(${scale})`}
+                        />
+                    ))}
+                </svg>
+                <div className="relative my-auto py-10">
+                    <LogoMark colors={['var(--login-ink)', 'var(--accent)', 'var(--green)']} className="h-24 xl:h-28 w-auto" />
+                    <p className="display mt-10 text-6xl xl:text-7xl">Hello, <br />Elogixa team</p>
+                    <p className="mt-8 max-w-[34ch] text-xl leading-relaxed">Review applications, answer enquiries and post jobs, all in one place.</p>
+                </div>
+                <p className="relative opacity-90">&copy; {new Date().getFullYear()} {CONTACT.company}</p>
+            </aside>
+            <div className="flex flex-col px-4 sm:px-10 xl:px-16 py-8">
+                <div className="w-full max-w-md mx-auto flex items-center justify-between">
+                    <Link to="/"><Logo alt="Elogixa home" className="h-14 w-auto -ml-2.5" /></Link>
                     <ThemeToggle className="p-3 -mr-3 hover:bg-subtle transition-colors" />
                 </div>
-                <div className="w-full max-w-md my-auto py-10">
-                    <h1 className="display text-4xl sm:text-5xl">{isRegister ? 'Request admin access' : 'Admin log in'}</h1>
-                    <p className="mt-4 mb-8 text-lg">
-                        {isRegister ? 'An existing admin has to approve your request before you can log in.' : 'Manage jobs, applications and messages.'}
+                <div className="w-full max-w-md m-auto py-10">
+                    <h1 className="display text-4xl">{isRegister ? 'Request admin access' : 'Welcome back'}</h1>
+                    <p className="mt-4 mb-8">
+                        {isRegister ? 'An existing admin has to approve your request before you can log in. Already approved? ' : 'Need an admin account? '}
+                        <button type="button" onClick={() => { setIsRegister(!isRegister); setError(''); }} className="site-link font-semibold cursor-pointer">
+                            {isRegister ? 'Log in' : 'Request access'}
+                        </button>
                     </p>
 
-                    <form onSubmit={handleSubmit} className="space-y-5">
+                    <form onSubmit={handleSubmit} className="login-form space-y-6">
                         {isRegister && (
                             <Field id="admin-username" label="Username">
                                 <input id="admin-username" type="text" autoComplete="username" className="site-field" value={username} onChange={(e) => setUsername(e.target.value)} required />
@@ -91,21 +116,11 @@ const Login = () => {
                             onChange={(e) => setPassword(e.target.value)}
                         />
                         {error && <p role="alert" className="site-error">{error}</p>}
-                        <button type="submit" className="btn-primary w-full disabled:opacity-60 disabled:cursor-wait" disabled={loading}>
+                        <button type="submit" className="btn-primary w-full min-h-[3.125rem] mt-2 disabled:opacity-60 disabled:cursor-wait" disabled={loading}>
                             {loading ? busyLabel : idleLabel}
                         </button>
                     </form>
-
-                    <p className="mt-6">
-                        {isRegister ? 'Already approved? ' : 'Need an admin account? '}
-                        <button type="button" onClick={() => { setIsRegister(!isRegister); setError(''); }} className="site-link font-semibold cursor-pointer">
-                            {isRegister ? 'Log in' : 'Request access'}
-                        </button>
-                    </p>
                 </div>
-            </div>
-            <div className="hidden lg:block bg-band-build overflow-hidden" aria-hidden="true">
-                <LogoMark colors={['var(--panel)', '#fff', 'var(--green)']} className="w-full h-full" preserveAspectRatio="xMidYMid slice" />
             </div>
         </main>
     );
