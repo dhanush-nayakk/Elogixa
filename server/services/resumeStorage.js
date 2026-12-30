@@ -8,6 +8,8 @@ const CONTENT_TYPES = {
     '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
+
+
 // "authenticated" files can't be opened from their Cloudinary address; every request must be signed.
 const PRIVATE = { resource_type: 'raw', type: 'authenticated' };
 
